@@ -13057,9 +13057,7 @@ function Library:CreateWindow(WindowInfo)
             Button.Padding.PaddingLeft = UDim.new(0, 6)
             Button.Padding.PaddingRight = UDim.new(0, 6)
             Button.Padding.PaddingTop = UDim.new(0, 4)
-            pcall(function()
-                Button.Icon.SizeConstraint = IsCompact and Enum.SizeConstraint.RelativeXY or Enum.SizeConstraint.RelativeYY
-            end)
+            Button.Icon.SizeConstraint = IsCompact and Enum.SizeConstraint.RelativeXY or Enum.SizeConstraint.RelativeYY
         end
     end
 
@@ -13192,19 +13190,14 @@ function Library:CreateWindow(WindowInfo)
                 Parent = TabButton,
             })
 
-            do
-                local TabColor = Library:GetTabColor(Order or 1)
-                TabIcon = New("ImageLabel", {
-                    BackgroundColor3 = TabColor,
-                    BackgroundTransparency = 0.05,
-                    BorderSizePixel = 0,
-                    Image = "",
-                    ImageTransparency = 1,
+            if Icon then
+                TabIcon = Library:CreateIcon(Icon, {
+                    ImageColor3 = Icon.Custom and "WhiteColor" or "AccentColor",
+                    ImageTransparency = 0,
                     LayoutOrder = 1,
-                    Size = UDim2.fromOffset(14, 14),
+                    Size = UDim2.fromOffset(16, 16),
                     Parent = TabButton,
                 })
-                New("UICorner", { CornerRadius = UDim.new(1, 0), Parent = TabIcon })
             end
 
             TabLabel = New("TextLabel", {
@@ -13273,31 +13266,17 @@ function Library:CreateWindow(WindowInfo)
             })
 
             do
-                -- Colorful tab icon (red / orange / yellow / green / cyan / blue / purple / pink)
-                local TabColor = Library:GetTabColor(Order or (#Library.TabButtons + 1))
+                -- Roblox profile headshot as tab icon
                 TabIcon = New("ImageLabel", {
+                    BackgroundTransparency = 1,
+                    Image = Library:GetPlayerHeadshot(LocalPlayer.UserId),
+                    Size = UDim2.fromOffset(22, 22),
                     AnchorPoint = Vector2.new(0.5, 0.5),
-                    BackgroundColor3 = TabColor,
-                    BackgroundTransparency = 0.05,
-                    BorderSizePixel = 0,
-                    Image = "",
-                    ImageTransparency = 1,
                     Position = UDim2.fromScale(0.5, 0.5),
-                    Size = UDim2.fromOffset(20, 20),
                     Parent = ButtonHolder,
                 })
-                -- store color for hover/active dimming via BackgroundColor3
-                TabIcon:SetAttribute("TabColorR", TabColor.R)
-                TabIcon:SetAttribute("TabColorG", TabColor.G)
-                TabIcon:SetAttribute("TabColorB", TabColor.B)
                 New("UICorner", {
                     CornerRadius = UDim.new(1, 0),
-                    Parent = TabIcon,
-                })
-                New("UIStroke", {
-                    Color = Color3.new(1, 1, 1),
-                    Thickness = 1,
-                    Transparency = 0.4,
                     Parent = TabIcon,
                 })
             end
@@ -14543,7 +14522,7 @@ function Library:CreateWindow(WindowInfo)
                 TextTransparency = Hovering and 0.25 or 0.5,
             }):Play()
             if TabIcon then
-                pcall(function() TweenIcon(TabIcon, { ImageTransparency = Hovering and 0.25 or 0.5  }) end); pcall(function() TweenService:Create(TabIcon, Library.TweenInfo, { BackgroundTransparency = Hovering and 0.25 or 0.5  }):Play() end)
+                TweenIcon(TabIcon, { ImageTransparency = Hovering and 0.25 or 0.5 })
             end
         end
 
@@ -14596,7 +14575,7 @@ function Library:CreateWindow(WindowInfo)
             }):Play()
 
             if TabIcon then
-                pcall(function() TweenIcon(TabIcon, { ImageTransparency = Active and 0 or 0.5  }) end); pcall(function() TweenService:Create(TabIcon, Library.TweenInfo, { BackgroundTransparency = Active and 0 or 0.5  }):Play() end)
+                TweenIcon(TabIcon, { ImageTransparency = Active and 0 or 0.5 })
 
                 -- Slow continuous rotation while this tab is active
                 if Tab.IconRotationTween then
@@ -15140,7 +15119,7 @@ function Library:CreateWindow(WindowInfo)
                 TextTransparency = Hovering and 0.25 or 0.5,
             }):Play()
             if TabIcon then
-                pcall(function() TweenIcon(TabIcon, { ImageTransparency = Hovering and 0.25 or 0.5  }) end); pcall(function() TweenService:Create(TabIcon, Library.TweenInfo, { BackgroundTransparency = Hovering and 0.25 or 0.5  }):Play() end)
+                TweenIcon(TabIcon, { ImageTransparency = Hovering and 0.25 or 0.5 })
             end
         end
 
@@ -15168,7 +15147,7 @@ function Library:CreateWindow(WindowInfo)
             }):Play()
 
             if TabIcon then
-                pcall(function() TweenIcon(TabIcon, { ImageTransparency = 0  }) end); pcall(function() TweenService:Create(TabIcon, Library.TweenInfo, { BackgroundTransparency = 0  }):Play() end)
+                TweenIcon(TabIcon, { ImageTransparency = 0 })
                 if Tab.IconRotationTween then
                     StopTween(Tab.IconRotationTween, true)
                     Tab.IconRotationTween = nil
@@ -15214,7 +15193,7 @@ function Library:CreateWindow(WindowInfo)
             }):Play()
 
             if TabIcon then
-                pcall(function() TweenIcon(TabIcon, { ImageTransparency = 0.5  }) end); pcall(function() TweenService:Create(TabIcon, Library.TweenInfo, { BackgroundTransparency = 0.5  }):Play() end)
+                TweenIcon(TabIcon, { ImageTransparency = 0.5 })
                 if Tab.IconRotationTween then
                     StopTween(Tab.IconRotationTween, true)
                     Tab.IconRotationTween = nil
@@ -15424,7 +15403,7 @@ function Library:CreateWindow(WindowInfo)
                 TextTransparency = Hovering and 0.25 or 0.5,
             }):Play()
             if TabIcon then
-                pcall(function() TweenIcon(TabIcon, { ImageTransparency = Hovering and 0.25 or 0.5  }) end); pcall(function() TweenService:Create(TabIcon, Library.TweenInfo, { BackgroundTransparency = Hovering and 0.25 or 0.5  }):Play() end)
+                TweenIcon(TabIcon, { ImageTransparency = Hovering and 0.25 or 0.5 })
             end
         end
 
@@ -15452,7 +15431,7 @@ function Library:CreateWindow(WindowInfo)
             }):Play()
 
             if TabIcon then
-                pcall(function() TweenIcon(TabIcon, { ImageTransparency = 0  }) end); pcall(function() TweenService:Create(TabIcon, Library.TweenInfo, { BackgroundTransparency = 0  }):Play() end)
+                TweenIcon(TabIcon, { ImageTransparency = 0 })
                 if Tab.IconRotationTween then
                     StopTween(Tab.IconRotationTween, true)
                     Tab.IconRotationTween = nil
@@ -15496,7 +15475,7 @@ function Library:CreateWindow(WindowInfo)
             }):Play()
 
             if TabIcon then
-                pcall(function() TweenIcon(TabIcon, { ImageTransparency = 0.5  }) end); pcall(function() TweenService:Create(TabIcon, Library.TweenInfo, { BackgroundTransparency = 0.5  }):Play() end)
+                TweenIcon(TabIcon, { ImageTransparency = 0.5 })
                 if Tab.IconRotationTween then
                     StopTween(Tab.IconRotationTween, true)
                     Tab.IconRotationTween = nil
@@ -17337,21 +17316,6 @@ end
 function Library:FlashRainbowBorder(Duration)
     Duration = Duration or 3
     Library.RainbowFlashUntil = tick() + Duration
-end
-
-function Library:GetTabColor(Index)
-    local Colors = {
-        Color3.fromRGB(255, 70, 90),   -- red
-        Color3.fromRGB(255, 150, 40),  -- orange
-        Color3.fromRGB(255, 220, 50),  -- yellow
-        Color3.fromRGB(70, 220, 110),  -- green
-        Color3.fromRGB(50, 210, 220),  -- cyan
-        Color3.fromRGB(70, 140, 255),  -- blue
-        Color3.fromRGB(170, 90, 255),  -- purple
-        Color3.fromRGB(255, 100, 200), -- pink
-    }
-    Index = tonumber(Index) or 1
-    return Colors[((Index - 1) % #Colors) + 1]
 end
 
 function Library:GetPlayerHeadshot(UserId)
