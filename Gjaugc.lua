@@ -384,6 +384,7 @@ local Templates = {
         Position = UDim2.fromOffset(6, 6),
         Size = UDim2.fromOffset(390, 580),
         IconSize = UDim2.fromOffset(30, 30),
+        Icon = 135649738324606,
 
         AutoShow = true,
         Center = true,
@@ -12494,13 +12495,13 @@ function Library:CreateWindow(WindowInfo)
         --// Tabs \\--
         -- Mac-like bottom tab strip
         local TabBarBg = New("Frame", {
-            AnchorPoint = Vector2.new(0, 1),
+            AnchorPoint = Vector2.new(0, 0),
             BackgroundColor3 = "MainColor",
-            BackgroundTransparency = 0.45,
+            BackgroundTransparency = 0.35,
             BorderSizePixel = 0,
-            Position = UDim2.new(0, 8, 1, -8),
+            Position = UDim2.new(0, 8, 0, 8),
             Size = UDim2.new(1, -16, 0, 44),
-            ZIndex = 3,
+            ZIndex = 6,
             Parent = MainFrame,
         })
         New("UICorner", {
@@ -12598,8 +12599,8 @@ function Library:CreateWindow(WindowInfo)
         --// Status strip under title / search \--
         local StatusStrip = New("Frame", {
             BackgroundTransparency = 1,
-            Position = UDim2.fromOffset(0, 48),
-            Size = UDim2.new(1, 0, 0, 22),
+            Position = UDim2.fromOffset(0, 54),
+            Size = UDim2.new(1, 0, 0, 20),
             ZIndex = 5,
             Parent = MainFrame,
         })
@@ -12681,7 +12682,7 @@ function Library:CreateWindow(WindowInfo)
         end))
 
         Library:MakeLine(MainFrame, {
-            Position = UDim2.fromOffset(0, 70),
+            Position = UDim2.fromOffset(0, 74),
             Size = UDim2.new(1, 0, 0, 1),
             ZIndex = 4,
         })
@@ -12691,8 +12692,8 @@ function Library:CreateWindow(WindowInfo)
             BackgroundTransparency = 1,
             ClipsDescendants = true,
             Name = "Container",
-            Position = UDim2.new(0, 0, 0, 71),
-            Size = UDim2.new(1, 0, 1, -137),
+            Position = UDim2.new(0, 0, 0, 78), -- below top tabs + status
+            Size = UDim2.new(1, 0, 1, -146), -- room for bottom title/search
             Parent = MainFrame,
         })
         New("UIPadding", {
@@ -12704,6 +12705,130 @@ function Library:CreateWindow(WindowInfo)
         })
 
         Library.WindowContainer = Container
+
+        --// Bottom bar: icon + animated title + search \\--
+        local BottomTitleBar = New("Frame", {
+            AnchorPoint = Vector2.new(0, 1),
+            BackgroundColor3 = "MainColor",
+            BackgroundTransparency = 0.35,
+            BorderSizePixel = 0,
+            Position = UDim2.new(0, 8, 1, -8),
+            Size = UDim2.new(1, -16, 0, 52),
+            ZIndex = 6,
+            Parent = MainFrame,
+        })
+        New("UICorner", { CornerRadius = UDim.new(0, 12), Parent = BottomTitleBar })
+        New("UIStroke", {
+            Color = "OutlineColor",
+            Thickness = 1,
+            Transparency = 0.6,
+            Parent = BottomTitleBar,
+        })
+
+        local TitleIcon = New("ImageLabel", {
+            AnchorPoint = Vector2.new(0, 0.5),
+            BackgroundTransparency = 1,
+            Position = UDim2.new(0, 10, 0.5, 0),
+            Size = UDim2.fromOffset(28, 28),
+            Image = "rbxassetid://135649738324606",
+            ZIndex = 7,
+            Parent = BottomTitleBar,
+        })
+        New("UICorner", { CornerRadius = UDim.new(0, 6), Parent = TitleIcon })
+
+        -- Animated typing title (with gradient)
+        local AnimatedTitle = New("TextLabel", {
+            AnchorPoint = Vector2.new(0, 0.5),
+            BackgroundTransparency = 1,
+            Position = UDim2.new(0, 46, 0.5, 0),
+            Size = UDim2.new(0.35, -50, 0, 28),
+            FontFace = Font.fromEnum(Enum.Font.GothamMedium),
+            Text = "",
+            TextSize = 16,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            TextYAlignment = Enum.TextYAlignment.Center,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+            ZIndex = 7,
+            Parent = BottomTitleBar,
+        })
+        local TitleGradient = Instance.new("UIGradient")
+        TitleGradient.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0.00, Color3.fromRGB(255, 120, 200)),
+            ColorSequenceKeypoint.new(0.33, Color3.fromRGB(120, 180, 255)),
+            ColorSequenceKeypoint.new(0.66, Color3.fromRGB(120, 255, 200)),
+            ColorSequenceKeypoint.new(1.00, Color3.fromRGB(255, 220, 120)),
+        })
+        TitleGradient.Parent = AnimatedTitle
+
+        -- hide original top title/search layout (keep nodes for API compatibility)
+        pcall(function()
+            if RightWrapper then RightWrapper.Visible = false end
+            if TitleBlock then TitleBlock.Visible = false end
+            if TopBar then
+                TopBar.Size = UDim2.new(1, 0, 0, 0)
+                TopBar.BackgroundTransparency = 1
+            end
+        end)
+
+        -- reparent search to bottom bar
+        if SearchBox then
+            SearchBox.Parent = BottomTitleBar
+            SearchBox.Size = UDim2.new(0.42, 0, 0, 32)
+            SearchBox.Position = UDim2.new(1, -12, 0.5, 0)
+            SearchBox.AnchorPoint = Vector2.new(1, 0.5)
+            SearchBox.LayoutOrder = 0
+            pcall(function()
+                local flex = SearchBox:FindFirstChildOfClass("UIFlexItem")
+                if flex then flex:Destroy() end
+            end)
+        end
+
+        -- keep WindowTitle in sync for scripts that set it
+        local FullTitleText = (WindowInfo and WindowInfo.Title) or "Obsidian"
+        if WindowTitle then
+            WindowTitle.Visible = false
+            FullTitleText = WindowTitle.Text ~= "" and WindowTitle.Text or FullTitleText
+        end
+
+        -- Typing / erase loop
+        task.spawn(function()
+            local gradAngle = 0
+            Library:GiveSignal(RunService.RenderStepped:Connect(function(dt)
+                gradAngle = (gradAngle + dt * 40) % 360
+                TitleGradient.Rotation = gradAngle
+            end))
+
+            while not Library.Unloaded do
+                local base = FullTitleText
+                if WindowTitle and WindowTitle.Text ~= "" then
+                    base = WindowTitle.Text
+                elseif WindowInfo and WindowInfo.Title then
+                    base = WindowInfo.Title
+                end
+
+                -- type in
+                for i = 1, #base do
+                    if Library.Unloaded then break end
+                    AnimatedTitle.Text = string.sub(base, 1, i)
+                    task.wait(0.06)
+                end
+                task.wait(1.4)
+
+                -- erase
+                for i = #base, 0, -1 do
+                    if Library.Unloaded then break end
+                    AnimatedTitle.Text = string.sub(base, 1, i)
+                    task.wait(0.035)
+                end
+                task.wait(0.45)
+            end
+        end)
+
+        -- drag from bottom bar too
+        pcall(function()
+            Library:MakeDraggable(MainFrame, BottomTitleBar, false, true, WindowSnapConfig)
+        end)
+
     end
 
     --// Window Table \\--
