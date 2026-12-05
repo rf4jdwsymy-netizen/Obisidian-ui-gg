@@ -274,15 +274,17 @@ local Library = {
     CornerRadius = 18,
 
     --// Glass \\--
-    GlassTransparency = 0.72,
+    GlassTransparency = 0.08,
     GlassBlur = true,
+    BorderStrokes = {},
+    RainbowFlashUntil = 0,
 
     --// Scheme \\--
     IsLightTheme = false,
     Scheme = {
         -- Monochrome white theme (no purple)
-        BackgroundColor = Color3.fromRGB(8, 8, 12),
-        MainColor = Color3.fromRGB(18, 18, 24),
+        BackgroundColor = Color3.fromRGB(6, 8, 22),
+        MainColor = Color3.fromRGB(14, 16, 36),
         AccentColor = Color3.fromRGB(255, 255, 255),
         OutlineColor = Color3.fromRGB(200, 200, 210),
         FontColor = Color3.new(1, 1, 1),
@@ -7311,6 +7313,9 @@ do
                 if Button.Disabled or Button.Locked then
                     return
                 end
+                if Library.FlashRainbowBorder then
+                    Library:FlashRainbowBorder(2)
+                end
 
                 if Button.DoubleClick then
                     Button.Locked = true
@@ -7752,6 +7757,9 @@ do
                 return
             end
 
+            if Library.FlashRainbowBorder then
+                Library:FlashRainbowBorder(2)
+            end
             Library:SafeCallback(Toggle.Callback, Toggle.Value)
             Library:SafeCallback(Toggle.Changed, Toggle.Value)
         end
@@ -8027,6 +8035,9 @@ do
                 return
             end
 
+            if Library.FlashRainbowBorder then
+                Library:FlashRainbowBorder(2)
+            end
             Library:SafeCallback(Toggle.Callback, Toggle.Value)
             Library:SafeCallback(Toggle.Changed, Toggle.Value)
         end
@@ -9616,6 +9627,9 @@ do
                 if not Entry or Entry.IsDisabled or Entry.IsDivider or DragSelecting then
                     return
                 end
+                if Library.FlashRainbowBorder then
+                    Library:FlashRainbowBorder(2)
+                end
 
                 local Selected
                 if Info.Multi then
@@ -9969,8 +9983,14 @@ do
             MenuTable:Toggle()
         end
 
-        table.insert(Dropdown.Connections, DisplayContainer.MouseButton1Click:Connect(ToggleDropdown))
-        table.insert(Dropdown.Connections, DisplayButton.MouseButton1Click:Connect(ToggleDropdown))
+        local function ToggleDropdownFlash()
+            if Library.FlashRainbowBorder then
+                Library:FlashRainbowBorder(2)
+            end
+            ToggleDropdown()
+        end
+        table.insert(Dropdown.Connections, DisplayContainer.MouseButton1Click:Connect(ToggleDropdownFlash))
+        table.insert(Dropdown.Connections, DisplayButton.MouseButton1Click:Connect(ToggleDropdownFlash))
 
         if SearchBox then
             table.insert(Dropdown.Connections, SearchBox:GetPropertyChangedSignal("Text"):Connect(Dropdown.BuildDropdownList))
@@ -11985,10 +12005,8 @@ function Library:CreateWindow(WindowInfo)
         Library.KeybindMenu = KeybindMenu
 
         MainFrame = New("TextButton", {
-            BackgroundColor3 = function()
-                return Library:GetBetterColor(Library.Scheme.BackgroundColor, -1)
-            end,
-            BackgroundTransparency = Library.GlassTransparency or 0.72,
+            BackgroundColor3 = Color3.fromRGB(6, 8, 22),
+            BackgroundTransparency = 0.05,
             Name = "Main",
             Text = "",
             Position = WindowInfo.Position,
@@ -11996,6 +12014,65 @@ function Library:CreateWindow(WindowInfo)
             Visible = false,
             Parent = ScreenGui,
         })
+
+        -- Space / universe backdrop
+        do
+            local SpaceBg = New("Frame", {
+                BackgroundColor3 = Color3.fromRGB(4, 6, 18),
+                BackgroundTransparency = 0,
+                BorderSizePixel = 0,
+                Size = UDim2.fromScale(1, 1),
+                ZIndex = 0,
+                Parent = MainFrame,
+            })
+            table.insert(Library.Corners, New("UICorner", {
+                CornerRadius = UDim.new(0, WindowInfo.CornerRadius),
+                Parent = SpaceBg,
+            }))
+            local SpaceGrad = Instance.new("UIGradient")
+            SpaceGrad.Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0.00, Color3.fromRGB(8, 10, 28)),
+                ColorSequenceKeypoint.new(0.35, Color3.fromRGB(20, 12, 48)),
+                ColorSequenceKeypoint.new(0.70, Color3.fromRGB(10, 18, 50)),
+                ColorSequenceKeypoint.new(1.00, Color3.fromRGB(6, 8, 22)),
+            })
+            SpaceGrad.Rotation = 130
+            SpaceGrad.Parent = SpaceBg
+
+            local StarRng = Random.new()
+            for _ = 1, 55 do
+                local s = StarRng:NextNumber(1, 2.5)
+                local star = New("Frame", {
+                    AnchorPoint = Vector2.new(0.5, 0.5),
+                    BackgroundColor3 = Color3.fromRGB(220, 230, 255),
+                    BackgroundTransparency = StarRng:NextNumber(0.15, 0.65),
+                    BorderSizePixel = 0,
+                    Position = UDim2.fromScale(StarRng:NextNumber(0.02, 0.98), StarRng:NextNumber(0.02, 0.98)),
+                    Size = UDim2.fromOffset(s, s),
+                    ZIndex = 0,
+                    Parent = SpaceBg,
+                })
+                New("UICorner", { CornerRadius = UDim.new(1, 0), Parent = star })
+            end
+            -- soft nebula blobs
+            for _, c in {
+                {0.2, 0.25, Color3.fromRGB(80, 40, 160)},
+                {0.75, 0.35, Color3.fromRGB(30, 80, 160)},
+                {0.5, 0.8, Color3.fromRGB(120, 40, 100)},
+            } do
+                local neb = New("Frame", {
+                    AnchorPoint = Vector2.new(0.5, 0.5),
+                    BackgroundColor3 = c[3],
+                    BackgroundTransparency = 0.82,
+                    BorderSizePixel = 0,
+                    Position = UDim2.fromScale(c[1], c[2]),
+                    Size = UDim2.fromOffset(140, 100),
+                    ZIndex = 0,
+                    Parent = SpaceBg,
+                })
+                New("UICorner", { CornerRadius = UDim.new(1, 0), Parent = neb })
+            end
+        end
         table.insert(
             Library.Corners,
             New("UICorner", {
@@ -12011,95 +12088,30 @@ function Library:CreateWindow(WindowInfo)
         )
 
         --// Snow falling overlay \--
+        --// Window border + rainbow flash (2s on interaction) \--
         do
-            local SnowLayer = New("Frame", {
-                BackgroundTransparency = 1,
-                ClipsDescendants = true,
-                Name = "SnowLayer",
-                Size = UDim2.fromScale(1, 1),
-                ZIndex = 20,
-                Parent = MainFrame,
-            })
-            table.insert(
-                Library.Corners,
-                New("UICorner", {
-                    CornerRadius = UDim.new(0, WindowInfo.CornerRadius),
-                    Parent = SnowLayer,
-                })
-            )
-
-            local Rng = Random.new()
-            local Flakes = {}
-            for _ = 1, 36 do
-                local s = Rng:NextNumber(2, 5)
-                local flake = New("Frame", {
-                    AnchorPoint = Vector2.new(0.5, 0.5),
-                    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-                    BackgroundTransparency = Rng:NextNumber(0.15, 0.55),
-                    BorderSizePixel = 0,
-                    Size = UDim2.fromOffset(s, s),
-                    Parent = SnowLayer,
-                })
-                New("UICorner", { CornerRadius = UDim.new(1, 0), Parent = flake })
-                table.insert(Flakes, {
-                    Frame = flake,
-                    X = Rng:NextNumber(0, 1),
-                    Y = Rng:NextNumber(-0.2, 1),
-                    Speed = Rng:NextNumber(0.08, 0.22),
-                    Drift = Rng:NextNumber(0.4, 1.4),
-                    Phase = Rng:NextNumber(0, 6.28),
-                })
-            end
-
-            Library:GiveSignal(RunService.RenderStepped:Connect(function(dt)
-                if not (MainFrame and MainFrame.Parent and MainFrame.Visible) then
-                    return
-                end
-                for _, f in Flakes do
-                    f.Y += f.Speed * dt
-                    f.Phase += f.Drift * dt
-                    if f.Y > 1.08 then
-                        f.Y = -0.05
-                        f.X = Rng:NextNumber(0, 1)
-                    end
-                    f.Frame.Position = UDim2.fromScale(
-                        f.X + math.sin(f.Phase) * 0.03,
-                        f.Y
-                    )
-                end
-            end))
-        end
-        --// Thin white gradient glow (single border, replaces the old double outline) \\--
-
-        --// White gradient glow around the window (added on top of the original outline) \\--
-        do
-            local White = Color3.new(1, 1, 1)
-
-            local function MakeGlowStroke(Thickness: number, Transparency: number)
+            Library.BorderStrokes = {}
+            local function MakeGlowStroke(Thickness, Transparency)
                 local Stroke = Instance.new("UIStroke")
                 Stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-                Stroke.Color = White
+                Stroke.Color = Color3.new(1, 1, 1)
                 Stroke.Thickness = Thickness
                 Stroke.Transparency = Transparency
                 Stroke.Parent = MainFrame
+                table.insert(Library.BorderStrokes, Stroke)
                 return Stroke
             end
 
             local GlowGradients = {}
             for _, Stroke in {
-                MakeGlowStroke(1.25, 0.05), -- thin bright line
-                MakeGlowStroke(3.5, 0.82),  -- soft glow
+                MakeGlowStroke(1.4, 0.05),
+                MakeGlowStroke(3.8, 0.75),
             } do
                 local Gradient = Instance.new("UIGradient")
                 Gradient.Color = ColorSequence.new({
                     ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
-                    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(140, 140, 140)),
+                    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(160, 160, 180)),
                     ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255)),
-                })
-                Gradient.Transparency = NumberSequence.new({
-                    NumberSequenceKeypoint.new(0, 0),
-                    NumberSequenceKeypoint.new(0.5, 0.6),
-                    NumberSequenceKeypoint.new(1, 0),
                 })
                 Gradient.Parent = Stroke
                 table.insert(GlowGradients, Gradient)
@@ -12110,10 +12122,42 @@ function Library:CreateWindow(WindowInfo)
                 if not (MainFrame and MainFrame.Parent and MainFrame.Visible) then
                     return
                 end
-
-                GlowAngle = (GlowAngle + DeltaTime * 60) % 360
-                for _, Gradient in GlowGradients do
-                    Gradient.Rotation = GlowAngle
+                GlowAngle = (GlowAngle + DeltaTime * 90) % 360
+                local flashing = tick() < (Library.RainbowFlashUntil or 0)
+                if flashing then
+                    local rainbow = ColorSequence.new({
+                        ColorSequenceKeypoint.new(0.00, Color3.fromRGB(255, 60, 60)),
+                        ColorSequenceKeypoint.new(0.16, Color3.fromRGB(255, 160, 40)),
+                        ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 255, 60)),
+                        ColorSequenceKeypoint.new(0.50, Color3.fromRGB(60, 255, 100)),
+                        ColorSequenceKeypoint.new(0.66, Color3.fromRGB(60, 180, 255)),
+                        ColorSequenceKeypoint.new(0.83, Color3.fromRGB(160, 80, 255)),
+                        ColorSequenceKeypoint.new(1.00, Color3.fromRGB(255, 60, 60)),
+                    })
+                    for idx, Gradient in GlowGradients do
+                        Gradient.Color = rainbow
+                        Gradient.Rotation = GlowAngle * (idx == 1 and 1 or -1)
+                    end
+                    for _, Stroke in Library.BorderStrokes do
+                        Stroke.Color = Color3.new(1, 1, 1)
+                        if Stroke.Thickness < 2 then
+                            Stroke.Transparency = 0
+                        else
+                            Stroke.Transparency = 0.3
+                        end
+                    end
+                else
+                    local white = ColorSequence.new({
+                        ColorSequenceKeypoint.new(0, Color3.fromRGB(200, 210, 255)),
+                        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(120, 130, 180)),
+                        ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 210, 255)),
+                    })
+                    for _, Gradient in GlowGradients do
+                        Gradient.Color = white
+                        Gradient.Rotation = GlowAngle
+                    end
+                    if Library.BorderStrokes[1] then Library.BorderStrokes[1].Transparency = 0.08 end
+                    if Library.BorderStrokes[2] then Library.BorderStrokes[2].Transparency = 0.8 end
                 end
             end))
         end
@@ -12183,7 +12227,7 @@ function Library:CreateWindow(WindowInfo)
 
         -- Glass background
         pcall(function()
-            MainFrame.BackgroundTransparency = Library.GlassTransparency or 0.72
+            MainFrame.BackgroundTransparency = 0.05
         end)
         if Library.GlassBlur then
             pcall(function()
@@ -12965,7 +13009,7 @@ function Library:CreateWindow(WindowInfo)
             Button.Padding.PaddingLeft = UDim.new(0, 6)
             Button.Padding.PaddingRight = UDim.new(0, 6)
             Button.Padding.PaddingTop = UDim.new(0, 4)
-            Button.Icon.SizeConstraint = IsCompact and Enum.SizeConstraint.RelativeXY or Enum.SizeConstraint.RelativeYY
+            pcall(function() Button.Icon.SizeConstraint = IsCompact and Enum.SizeConstraint.RelativeXY or Enum.SizeConstraint.RelativeYY end)
         end
     end
 
@@ -13098,14 +13142,19 @@ function Library:CreateWindow(WindowInfo)
                 Parent = TabButton,
             })
 
-            if Icon then
-                TabIcon = Library:CreateIcon(Icon, {
-                    ImageColor3 = Icon.Custom and "WhiteColor" or "AccentColor",
-                    ImageTransparency = 0,
+            do
+                local TabColor = Library:GetTabColor(Order or 1)
+                TabIcon = New("ImageLabel", {
+                    BackgroundColor3 = TabColor,
+                    BackgroundTransparency = 0.05,
+                    BorderSizePixel = 0,
+                    Image = "",
+                    ImageTransparency = 1,
                     LayoutOrder = 1,
-                    Size = UDim2.fromOffset(16, 16),
+                    Size = UDim2.fromOffset(14, 14),
                     Parent = TabButton,
                 })
+                New("UICorner", { CornerRadius = UDim.new(1, 0), Parent = TabIcon })
             end
 
             TabLabel = New("TextLabel", {
@@ -13173,14 +13222,25 @@ function Library:CreateWindow(WindowInfo)
                 Parent = ButtonHolder,
             })
 
-            if Icon then
-                local IconData = typeof(Icon) == "table" and Icon or Library:GetCustomIcon(Icon) or Library:GetIcon(tostring(Icon))
-                TabIcon = Library:CreateIcon(IconData or Icon, {
-                    ImageColor3 = (typeof(IconData) == "table" and IconData.Custom) and "WhiteColor" or "AccentColor",
-                    ImageTransparency = 0,
-                    Size = UDim2.fromScale(1, 1),
-                    SizeConstraint = IsCompact and Enum.SizeConstraint.RelativeXY or Enum.SizeConstraint.RelativeYY,
+            do
+                local TabColor = Library:GetTabColor(Order or (#Library.TabButtons + 1))
+                TabIcon = New("ImageLabel", {
+                    AnchorPoint = Vector2.new(0.5, 0.5),
+                    BackgroundColor3 = TabColor,
+                    BackgroundTransparency = 0.05,
+                    BorderSizePixel = 0,
+                    Image = "",
+                    ImageTransparency = 1,
+                    Position = UDim2.fromScale(0.5, 0.5),
+                    Size = UDim2.fromOffset(20, 20),
                     Parent = ButtonHolder,
+                })
+                New("UICorner", { CornerRadius = UDim.new(1, 0), Parent = TabIcon })
+                New("UIStroke", {
+                    Color = Color3.new(1, 1, 1),
+                    Thickness = 1,
+                    Transparency = 0.4,
+                    Parent = TabIcon,
                 })
             end
 
@@ -15990,7 +16050,7 @@ function Library:CreateWindow(WindowInfo)
             local DropTween = TweenService:Create(
                 MainFrame,
                 TweenInfo.new(0.55, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
-                { Position = Target, BackgroundTransparency = Library.GlassTransparency }
+                { Position = Target, BackgroundTransparency = 0.05 }
             )
             DropTween:Play()
 
@@ -17214,6 +17274,27 @@ function Library:Unload()
     getgenv().Library = nil
 end
 
+
+
+function Library:FlashRainbowBorder(Duration)
+    Duration = Duration or 2
+    Library.RainbowFlashUntil = tick() + Duration
+end
+
+function Library:GetTabColor(Index)
+    local Colors = {
+        Color3.fromRGB(255, 70, 90),
+        Color3.fromRGB(255, 150, 40),
+        Color3.fromRGB(255, 220, 50),
+        Color3.fromRGB(70, 220, 110),
+        Color3.fromRGB(50, 210, 220),
+        Color3.fromRGB(70, 140, 255),
+        Color3.fromRGB(170, 90, 255),
+        Color3.fromRGB(255, 100, 200),
+    }
+    Index = tonumber(Index) or 1
+    return Colors[((Index - 1) % #Colors) + 1]
+end
 
 getgenv().Library = Library
 return Library
